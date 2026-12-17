@@ -1,0 +1,38 @@
+[
+  {
+    "name": "react",
+    "version": "18.3.1",
+    "url": "https://registry.npmjs.org/react/-/react-18.3.1.tgz",
+    "integrity": "sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==",
+    "filename": "react.js",
+    "path": "umd/react.production.min.js",
+    "license": "package/LICENSE"
+  },
+  {
+    "name": "react-dom",
+    "version": "18.3.1",
+    "url": "https://registry.npmjs.org/react-dom/-/react-dom-18.3.1.tgz",
+    "integrity": "sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==",
+    "filename": "react-dom.js",
+    "path": "umd/react-dom.production.min.js",
+    "license": "package/LICENSE"
+  },
+  {
+    "name": "antd",
+    "version": "5.29.3",
+    "url": "https://registry.npmjs.org/antd/-/antd-5.29.3.tgz",
+    "integrity": "sha512-3DdbGCa9tWAJGcCJ6rzR8EJFsv2CtyEbkVabZE14pfgUHfCicWCj0/QzQVLDYg8CPfQk9BH7fHCoTXHTy7MP/A==",
+    "filename": "antd.js",
+    "path": "dist/antd.min.js",
+    "license": "package/LICENSE"
+  },
+  {
+    "name": "dayjs",
+    "version": "1.11.23",
+    "url": "https://registry.npmjs.org/dayjs/-/dayjs-1.11.23.tgz",
+    "integrity": "sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==",
+    "filename": "dayjs.js",
+    "path": "dayjs.min.js",
+    "license": "package/LICENSE"
+  }
+]

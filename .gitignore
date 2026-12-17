@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+static/
+*.sqlite*
+.env*
+*.log
+*.pyc
+node_modules/
+test-results/
+*.zip
+*.pem
+*.key
+*.dpapi
