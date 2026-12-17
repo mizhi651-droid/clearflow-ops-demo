@@ -23,6 +23,17 @@ docker compose exec -T api python -m tools.check_stack
 
 ![合成事件看板，含转化、并发、渠道、站点与质检](docs/overview.png)
 
+## 改变样本分布
+
+用 [generate_events.py](generate_events.py) 可设置渠道权重、站点权重、日期范围和进线时段。以下命令替换本地演示事件，不会修改配置历史。第一行模拟单站晚高峰，第二行恢复默认样本。
+
+```sh
+docker compose exec -T api python generate_events.py --count 10000 --channels 0,1,0,0 --stations 0,0,1,0,0,0 --first-day 10 --last-day 10 --hours 18:1
+docker compose exec -T api python generate_events.py
+```
+
+参数顺序、权重设置和可核对的预期结果见[分布验证](docs/verification.md#分布验证)。
+
 ## 三条验证路径
 
 1. **排查缺口**　运营总览初始显示 2,401 条进线。切换到短视频，再选择城市、站点及 2026 年 11 月内的日期范围。观察漏斗、渠道、名额、并发与质检联动。并发按小时峰值绘制，虚线为已发布的容量。

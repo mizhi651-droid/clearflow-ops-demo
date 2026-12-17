@@ -12,7 +12,7 @@ docker compose exec -T api python -m unittest discover -s tests -q
 docker compose exec -T api python -m tools.check_stack
 ```
 
-实测测试套件通过 28 项，覆盖指标、HTTP 契约和通知处理。套件使用独立临时数据，运行中的服务另外通过以下六组 PostgreSQL 对照。每组都要求全部指标值相等。
+实测测试套件通过 30 项，覆盖样本分布、指标、HTTP 契约和通知处理。套件使用独立临时数据，运行中的服务另外通过以下六组 PostgreSQL 对照。每组都要求全部指标值相等。
 
 | 条件 | 输入 | 结果 |
 | --- | --- | --- |
@@ -42,6 +42,27 @@ docker compose exec -T db psql -U clearflow -d clearflow -v ON_ERROR_STOP=1 < sq
 | 到面率 | 到面 / 曾预约 | 65.18% |
 | 转人工率 | 转人工 / AI 接待 | 20.93% |
 | 入职 | 有入职标记的会话 | 353 |
+
+## 分布验证
+
+`generate_events.py` 可指定 10,000 到 200,000 条事件的目标下限。权重为 0 至 10,000 的整数，每组至少一个正数。日期以进线日为准，后续到面或入职可晚于进线日。
+
+| 参数 | 顺序或范围 |
+| --- | --- |
+| `--channels` | 招聘平台、短视频、公众号、内部推荐 |
+| `--stations` | 北湾站、栖光站、晴港站、岚汐站、星渡站、松环站 |
+| `--first-day`、`--last-day` | 2026 年 11 月 1 至 30 日，含起止日 |
+| `--hours` | 东八区进线小时与权重，如 `9:1,18:3`。可选 0 至 21 点，为跨小时会话留出时间。未指定的小时权重为零。省略参数时采用默认多峰分布。 |
+
+在本地演示服务上依次运行。第三行恢复默认样本。
+
+```sh
+docker compose exec -T api python generate_events.py --count 10000 --channels 0,1,0,0 --stations 0,0,1,0,0,0 --first-day 10 --last-day 10 --hours 18:1
+docker compose exec -T api python -m tools.check_stack
+docker compose exec -T api python generate_events.py
+```
+
+实测第一行生成 10,003 条事件。2,098 条进线全部分布于 11 月 10 日 18 时的短视频渠道、晴港站。入职 248 人。六组接口与 SQL 对照再次一致，包括无匹配样本的筛选组。查看网页前先刷新并重置筛选。
 
 ## 权限与导出
 

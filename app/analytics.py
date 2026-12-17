@@ -103,19 +103,44 @@ def _at_midnight(day: date) -> int:
     return int(datetime.combine(day, time(), LOCAL_TIME).timestamp()) * 1000
 
 
-def _synthetic_events(count: int):
+@dataclass(frozen=True)
+class Distribution:
+    channels: tuple[int, ...] = (36, 29, 23, 12)
+    stations: tuple[int, ...] = (26, 20, 21, 17, 11, 9)
+    hours: tuple[int, ...] = ()
+    first_day: int = 1
+    last_day: int = 30
+
+    def __post_init__(self):
+        groups = [(self.channels, len(CHANNELS)), (self.stations, len(STATIONS))]
+        if self.hours != ():
+            groups.append((self.hours, 22))
+        for weights, size in groups:
+            if (type(weights) is not tuple or len(weights) != size or not any(weights)
+                    or any(type(x) is not int or not 0 <= x <= 10000 for x in weights)):
+                raise ValueError(f"expected {size} nonnegative weights up to 10000 with a positive sum")
+        if (type(self.first_day) is not int or type(self.last_day) is not int
+                or not 1 <= self.first_day <= self.last_day <= END_DATE.day):
+            raise ValueError("invalid day range in synthetic month")
+
+
+def _synthetic_events(count: int, distribution: Distribution):
     rng = random.Random(1805)
-    days = (END_DATE - START_DATE).days + 1
+    days = distribution.last_day - distribution.first_day + 1
     horizon = _at_midnight(END_DATE + timedelta(days=1))
     event_id = 0
     conversation_id = 0
     while event_id < count:
         conversation_id += 1
-        site = rng.choices(STATIONS, weights=(26, 20, 21, 17, 11, 9), k=1)[0]
-        channel_index = rng.choices(range(len(CHANNELS)), weights=(36, 29, 23, 12), k=1)[0]
+        site = rng.choices(STATIONS, weights=distribution.stations, k=1)[0]
+        channel_index = rng.choices(range(len(CHANNELS)), weights=distribution.channels, k=1)[0]
         channel = CHANNELS[channel_index]
-        day = START_DATE + timedelta(days=rng.randrange(days))
-        start_minute = rng.choice((9 * 60, 9 * 60, 10 * 60, 14 * 60, 18 * 60)) + rng.randrange(120)
+        day = START_DATE + timedelta(days=distribution.first_day - 1 + rng.randrange(days))
+        if distribution.hours:
+            hour = rng.choices(range(22), weights=distribution.hours, k=1)[0]
+            start_minute = hour * 60 + rng.randrange(60)
+        else:
+            start_minute = rng.choice((9 * 60, 9 * 60, 10 * 60, 14 * 60, 18 * 60)) + rng.randrange(120)
         lead_at = _at_midnight(day) + start_minute * 60_000 + rng.randrange(60_000)
         close_at = lead_at + rng.randrange(12, 101) * 60_000
         events = [("lead", lead_at, None), ("conversation_closed", close_at, None)]
@@ -160,7 +185,7 @@ def _synthetic_events(count: int):
             )
 
 
-def seed(conn, count: int = 12000) -> int:
+def seed(conn, count: int = 12000, distribution: Distribution = Distribution()) -> int:
     """Replace the synthetic data with at least count events, preserving whole conversations."""
     if type(count) is not int or count < 0:
         raise ValueError("count must be a nonnegative integer")
@@ -173,7 +198,7 @@ def seed(conn, count: int = 12000) -> int:
     try:
         with closing(conn.cursor()) as cursor:
             cursor.execute("DELETE FROM analytics_events")
-            rows = _synthetic_events(count)
+            rows = _synthetic_events(count, distribution)
             inserted = 0
             while batch := list(islice(rows, 100)):
                 sql = insert + ", ".join([row_sql] * len(batch))

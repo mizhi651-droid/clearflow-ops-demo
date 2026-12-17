@@ -12,6 +12,7 @@ COPY app app
 COPY sql sql
 COPY tests tests
 COPY tools tools
+COPY generate_events.py ./
 USER 10001:10001
 EXPOSE 8080
 CMD ["python","-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8080","--no-access-log"]
